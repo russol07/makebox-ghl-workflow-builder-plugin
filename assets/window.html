@@ -1,0 +1,762 @@
+<!doctype html>
+<meta charset="utf-8" /><meta
+  name="viewport"
+  content="width=device-width,initial-scale=1"
+/><title>Workflow Builder</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --a: #a16207;
+    --bg: light-dark(#fff, #1c1c1b);
+    --ink: light-dark(#1a1917, #f2f1ee);
+    --mute: light-dark(#66635d, #b3b0a9);
+    --line: light-dark(#e3e0d9, #3b3a38);
+    --soft: light-dark(#f7f6f3, #282726);
+    --d: light-dark(#a16207, #eab308);
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    padding: 16px;
+    background: var(--bg);
+    color: var(--ink);
+    font:
+      15px/1.5 system-ui,
+      sans-serif;
+  }
+  main {
+    max-width: 760px;
+    margin: auto;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px;
+  }
+  h1 {
+    font-size: 19px;
+    line-height: 1.3;
+    margin: 0 0 4px;
+  }
+  h2 {
+    font-size: 15px;
+    line-height: 1.35;
+    margin: 0;
+  }
+  p {
+    margin: 0;
+  }
+  .m {
+    color: var(--mute);
+    font-size: 14px;
+  }
+  .r {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  button {
+    font:
+      600 15px system-ui,
+      sans-serif;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+  button.go {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+  button[aria-pressed="true"] {
+    border-color: var(--d);
+    box-shadow: inset 0 0 0 1px var(--d);
+  }
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 3px solid var(--d);
+    outline-offset: 2px;
+  }
+  .t {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 4px 9px;
+    font-size: 14px;
+  }
+  .t b {
+    font-weight: 500;
+    color: var(--mute);
+    font-size: 12px;
+    margin-left: 6px;
+  }
+  textarea {
+    width: 100%;
+    min-height: 90px;
+    margin-top: 12px;
+    padding: 10px;
+    font:
+      14px/1.5 system-ui,
+      sans-serif;
+    color: inherit;
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    align-items: center;
+  }
+  .fl {
+    margin: 16px -18px 0;
+    padding: 0 18px 6px;
+    overflow-x: auto;
+  }
+  .col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 100%;
+  }
+  .col > * {
+    position: relative;
+  }
+  .st {
+    width: 100%;
+    max-width: 312px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .st::before,
+  .fill {
+    content: "";
+    width: 2px;
+    height: 20px;
+    background: var(--mute);
+    opacity: 0.55;
+  }
+  .col.root > .st:first-child::before,
+  .st.or::before {
+    display: none;
+  }
+  .st.or {
+    margin-top: 8px;
+  }
+  .k.one svg {
+    grid-row: auto;
+  }
+  .k {
+    width: 100%;
+    min-height: 52px;
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    gap: 2px 10px;
+    align-items: center;
+    text-align: left;
+    padding: 9px 12px;
+    font-weight: 400;
+    background: var(--bg);
+    line-height: 1.35;
+  }
+  .k svg {
+    width: 22px;
+    height: 22px;
+    grid-row: span 2;
+    color: var(--d);
+  }
+  .k b {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .k span {
+    font-size: 13px;
+    color: var(--mute);
+    overflow-wrap: anywhere;
+  }
+  .k.trigger {
+    background: var(--d);
+    border-color: var(--d);
+    color: var(--bg);
+    border-radius: 26px;
+    padding-left: 18px;
+  }
+  .k.trigger span,
+  .k.trigger svg {
+    color: inherit;
+  }
+  .k.wait {
+    border: 1px dashed var(--mute);
+  }
+  .k.bad {
+    border: 2px solid var(--ink);
+  }
+  .k.condition {
+    border-width: 2px;
+    border-color: var(--d);
+  }
+  .k.end {
+    width: auto;
+    min-height: 44px;
+    border-radius: 26px;
+    background: var(--soft);
+    padding: 6px 18px 6px 12px;
+  }
+  .k .no,
+  .k .ed {
+    grid-column: 2;
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .k.trigger .no {
+    color: inherit;
+  }
+  .k[aria-pressed="true"] {
+    outline: 3px solid var(--d);
+    outline-offset: 2px;
+  }
+  .sp {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .sp::before {
+    content: "";
+    width: 2px;
+    height: 16px;
+    background: var(--mute);
+    opacity: 0.55;
+  }
+  .ls {
+    display: flex;
+    width: 100%;
+  }
+  .la {
+    flex: 1 1 0;
+    min-width: 146px;
+    padding: 0 5px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+  }
+  .la::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--mute);
+    opacity: 0.55;
+  }
+  .la:first-child::before {
+    left: 50%;
+  }
+  .la:last-child::before {
+    right: 50%;
+  }
+  .la > .bn {
+    margin-top: 0;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--soft);
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .la > .sm {
+    width: 2px;
+    height: 14px;
+    background: var(--mute);
+    opacity: 0.55;
+  }
+  .la .k {
+    grid-template-columns: 22px 1fr;
+    gap: 2px 8px;
+    padding: 9px;
+  }
+  .la .k svg {
+    width: 20px;
+    height: 20px;
+  }
+  .pa {
+    width: 100%;
+    border: 1px solid var(--d);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin: 14px 0 0;
+    background: var(--bg);
+  }
+  .pa textarea {
+    min-height: 104px;
+    field-sizing: content;
+  }
+  .pa .q {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    margin-top: 6px;
+  }
+  .er {
+    font-weight: 600;
+    margin-top: 8px;
+  }
+  .pr {
+    margin-top: 18px;
+    border-top: 1px solid var(--line);
+    padding-top: 14px;
+  }
+  .p {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    align-items: start;
+    margin-top: 8px;
+    cursor: pointer;
+  }
+  .p input {
+    width: 22px;
+    height: 22px;
+    margin: 11px 0 0 8px;
+    accent-color: var(--d);
+  }
+  .p div {
+    padding-top: 8px;
+  }
+  .p b {
+    overflow-wrap: anywhere;
+  }
+  #nx {
+    margin-top: 18px;
+    border-top: 1px solid var(--line);
+    padding-top: 14px;
+  }
+  #nx p {
+    font-weight: 600;
+    font-size: 14px;
+  }
+  #nx div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  #nx button {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.35;
+    text-align: left;
+    padding: 8px 14px;
+    border-radius: 12px 12px 12px 4px;
+    background: var(--soft);
+  }
+</style>
+<main>
+  <div class="top">
+    <h1 id="ti"></h1>
+    <span class="t" id="sta"></span>
+  </div>
+  <p class="m" id="su"></p>
+  <p class="m" id="tap"></p>
+  <div class="fl" id="fl" tabindex="0"></div>
+  <div id="pa"></div>
+  <section class="pr" id="pr" hidden>
+    <h2 id="pt"></h2>
+    <div id="pl"></div>
+  </section>
+  <div class="r" id="act"></div>
+  <p class="m" id="say" role="status" style="margin-top: 10px"></p>
+</main>
+<script>
+  {
+    const D = /*DATA*/ {
+      "id": "wf1",
+      "title": "New lead welcome",
+      "status": "Draft",
+      "summary": "3 messages in 3 days. 3 problems to fix before it goes live.",
+      "triggers": [
+        {
+          "id": "t1",
+          "name": "Form sent",
+          "detail": "Form: Free estimate"
+        }
+      ],
+      "steps": [
+        {
+          "id": "a1",
+          "kind": "sms",
+          "name": "Welcome text",
+          "text":
+            "Hi {{contact.first_name}}, it's Riverside. Thanks for your request! Which day suits you for a free estimate?",
+          "stat": null
+        },
+        {
+          "id": "a2",
+          "kind": "wait",
+          "name": "Wait 1 day",
+          "text": null,
+          "stat": null
+        },
+        {
+          "id": "a3",
+          "kind": "condition",
+          "name": "Did they reply?",
+          "text": null,
+          "stat": null,
+          "branches": [
+            {
+              "name": "Yes",
+              "steps": [
+                {
+                  "id": "a4",
+                  "kind": "task",
+                  "name": "Task for the team",
+                  "text": "Call back and agree on a day for the estimate.",
+                  "stat": null
+                },
+                {
+                  "id": "e1",
+                  "kind": "end",
+                  "name": "End",
+                  "text": null,
+                  "stat": null
+                }
+              ]
+            },
+            {
+              "name": "No answer",
+              "steps": [
+                {
+                  "id": "a5",
+                  "kind": "email",
+                  "name": "Email with examples",
+                  "text":
+                    "Hi {{contact.first_name}},\n\nhere are three kitchens we finished this year: [link]\n\nIs there a day this week when we can look at yours?\n\nRiverside",
+                  "stat": null
+                },
+                {
+                  "id": "a6",
+                  "kind": "wait",
+                  "name": "Wait 2 days",
+                  "text": null,
+                  "stat": null
+                },
+                {
+                  "id": "a7",
+                  "kind": "sms",
+                  "name": "Last text",
+                  "text": "Hi {{contact.first_name}}, do you still want the estimate? Just answer yes or no.",
+                  "stat": null
+                },
+                {
+                  "id": "e2",
+                  "kind": "end",
+                  "name": "End",
+                  "text": null,
+                  "stat": null
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "problems": [
+        {
+          "id": "p1",
+          "step": "a5",
+          "text": "The email still has a gap: [link].",
+          "fix": "Add the link or take the sentence out."
+        },
+        {
+          "id": "p2",
+          "step": "a7",
+          "text": "Goes out even if they answered the email.",
+          "fix": "Stop the workflow when the contact replies."
+        },
+        {
+          "id": "p3",
+          "step": null,
+          "text": "No sending hours, so a text can arrive at night.",
+          "fix": "Send only from 9:00 to 18:00, New York time."
+        }
+      ],
+      "labels": {
+        "next": "Ask next",
+        "note": "Nothing in your CRM changes until you confirm in the chat.",
+        "sent": "Your choice is in the message box. Send it to continue.",
+        "copied": "Copied. Paste it into the chat.",
+        "copyThis": "Copy this text into the chat.",
+        "kinds": {
+          "trigger": "Starts when",
+          "sms": "SMS",
+          "email": "Email",
+          "wait": "Wait",
+          "condition": "Split",
+          "task": "Task",
+          "action": "Action",
+          "goto": "Back to",
+          "end": "End"
+        },
+        "flow": "The workflow as a flow",
+        "tap": "Tap a step to read or edit its text.",
+        "problem": "Problem",
+        "problems": "Choose what to fix",
+        "whole": "Whole workflow",
+        "textOf": "Text of",
+        "noText": "This step has no text.",
+        "fix": "Fix",
+        "newText": "New text",
+        "edited": "edited",
+        "use": "Send my choice to the chat",
+        "asIs": "Use this workflow as it is",
+        "fixes": "Please fix"
+      },
+      "next": [
+        "Check my new lead workflow for mistakes.",
+        "Build an automation that texts new leads, waits a day and emails those who did not answer.",
+        "What else can you do in my GoHighLevel?"
+      ]
+    } /*END*/;
+    const $ = (s) => document.querySelector(s),
+      el = (t, c, x) => {
+        const e = document.createElement(t);
+        if (c) e.className = c;
+        if (x != null) e.textContent = x;
+        return e;
+      },
+      n = (v) => (v == null ? "–" : Number(v).toLocaleString());
+    const send = async (t, only) => {
+      const s = $("#say");
+      if (!only && typeof sendPrompt === "function") {
+        sendPrompt(t);
+        s.textContent = D.labels.sent;
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(t);
+        s.textContent = D.labels.copied;
+      } catch {
+        let a = $("#cp");
+        if (!a) {
+          a = el("textarea");
+          a.id = "cp";
+          a.setAttribute("aria-label", D.labels.copyThis);
+          s.after(a);
+        }
+        a.value = t;
+        a.select();
+        s.textContent = D.labels.copyThis;
+      }
+    };
+    const btn = (x, f, go) => {
+      const b = el("button", go ? "go" : "", x);
+      b.type = "button";
+      b.onclick = f;
+      return b;
+    };
+    const L = D.labels,
+      NS = "http://www.w3.org/2000/svg",
+      P = D.problems || [],
+      on = new Set(P.map((p) => p.id)),
+      txt = {},
+      all = [];
+    let k = null;
+    const IC = {
+      trigger: "M13 2 5 13h6l-1 9 9-12h-6z",
+      sms: "M4 5h16v11H10l-5 4v-4H4z",
+      email: "M3 6h18v12H3z M3 7l9 6 9-6",
+      wait: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M12 7v5l3 2",
+      condition: "M12 3v6 M12 9l-6 6v5 M12 9l6 6v5",
+      task: "M4 4h16v16H4z M8 12l3 3 5-6",
+      action: "M12 4v16 M4 12h16",
+      goto: "M7 8l-4 4 4 4 M3 12h13a4 4 0 0 0 0-8h-3",
+      end: "M6 6h12v12H6z"
+    };
+    const ic = (t) => {
+      const s = document.createElementNS(NS, "svg"),
+        p = document.createElementNS(NS, "path");
+      s.setAttribute("viewBox", "0 0 24 24");
+      s.setAttribute("aria-hidden", "true");
+      p.setAttribute("d", IC[t] || IC.action);
+      p.setAttribute("fill", "none");
+      p.setAttribute("stroke", "currentColor");
+      p.setAttribute("stroke-width", "2");
+      p.setAttribute("stroke-linecap", "round");
+      p.setAttribute("stroke-linejoin", "round");
+      s.append(p);
+      return s;
+    };
+    const kn = (t) => L.kinds[t] || L.kinds.action,
+      nos = (i) => P.map((p, x) => (p.step === i ? x + 1 : 0)).filter(Boolean);
+    const node = (s) => {
+      all.push(s);
+      const w = el("div", "st"),
+        b = el("button", "k " + s.kind);
+      b.type = "button";
+      b.dataset.i = s.id;
+      b.setAttribute("aria-pressed", "false");
+      b.append(ic(s.kind), el("b", "", s.name));
+      const kd = s.kind !== "end" && !s.name.toLowerCase().includes(kn(s.kind).toLowerCase()) && kn(s.kind),
+        x = [kd, s.detail, s.stat].filter(Boolean).join(" · ");
+      if (x) b.append(el("span", "", x));
+      else if (!nos(s.id).length) b.classList.add("one");
+      const q = nos(s.id);
+      if (q.length) {
+        b.classList.add("bad");
+        b.append(el("span", "no", "⚠ " + L.problem + " " + q.join(", ")));
+      }
+      const e = el("span", "ed", "✎ " + L.edited);
+      e.hidden = true;
+      b.append(e);
+      b.onclick = () => pick(k === s.id ? null : s.id);
+      w.append(b);
+      return w;
+    };
+    const lv = (q) =>
+      Math.max(1, ...(q || []).map((s) => (s.branches || []).reduce((n, z) => n + lv(z.steps), 0)));
+    const flow = (q, c) =>
+      q.forEach((s) => {
+        c.append(node(s));
+        if (s.branches?.length) {
+          const g = el("div", "sp"),
+            r = el("div", "ls");
+          s.branches.forEach((z) => {
+            const a = el("div", "la"),
+              w = lv(z.steps);
+            a.style.flex = w + " 1 0px";
+            a.style.minWidth = w * 146 + "px";
+            a.append(el("i", "sm"), el("p", "bn", z.name));
+            flow(z.steps || [], a);
+            r.append(a);
+          });
+          g.append(r);
+          c.append(g);
+        }
+      });
+    const cur = (s) => txt[s.id] ?? s.text;
+    const pick = (i) => {
+      k = i;
+      document.querySelectorAll(".k").forEach((b) => b.setAttribute("aria-pressed", b.dataset.i === i));
+      const s = all.find((x) => x.id === i),
+        h = $("#pa");
+      if (!s) {
+        h.replaceChildren();
+        return;
+      }
+      const c = el("div", "pa");
+      c.append(
+        el("h2", "", s.name),
+        el("p", "m", [kn(s.kind), s.detail, s.stat].filter(Boolean).join(" · "))
+      );
+      if (["sms", "email"].includes(s.kind) && s.text != null) {
+        const a = el("textarea");
+        a.value = cur(s);
+        a.setAttribute("aria-label", L.textOf + " " + s.name);
+        a.oninput = () => {
+          if (a.value.trim() === s.text.trim()) delete txt[s.id];
+          else txt[s.id] = a.value;
+          go();
+        };
+        c.append(a);
+      } else c.append(el("p", s.text ? "q" : "m", s.text || L.noText));
+      P.forEach((p, x) => {
+        if (p.step === i)
+          c.append(
+            el("p", "er", "⚠ " + L.problem + " " + (x + 1) + ": " + p.text),
+            el("p", "m", L.fix + ": " + p.fix)
+          );
+      });
+      h.replaceChildren(c);
+      c.scrollIntoView?.({ block: "nearest" });
+    };
+    $("#ti").textContent = D.title;
+    $("#sta").textContent = D.status;
+    $("#su").textContent = D.summary;
+    const f = $("#fl"),
+      c = el("div", "col root");
+    f.setAttribute("aria-label", L.flow);
+    f.setAttribute("role", "group");
+    c.style.minWidth = "max(100%," + lv(D.steps) * 146 + "px)";
+    $("#tap").textContent = L.tap;
+    (D.triggers || []).forEach((t, i) => {
+      const x = node({ kind: "trigger", ...t });
+      if (i) x.classList.add("or");
+      c.append(x);
+    });
+    flow(D.steps || [], c);
+    f.append(c);
+    f.scrollLeft = (f.scrollWidth - f.clientWidth) / 2;
+    const nm = (i) => all.find((s) => s.id === i),
+      ref = (i) => (i ? nm(i).name + " [" + i + "]" : L.whole);
+    const main = btn(
+      "",
+      () => {
+        const a = P.filter((p) => on.has(p.id)),
+          e = Object.keys(txt),
+          h = D.title + (D.id ? " [" + D.id + "]" : "");
+        send(
+          !a.length && !e.length
+            ? L.asIs + ": " + h
+            : [
+                h,
+                ...(a.length
+                  ? [L.fixes + " (" + a.length + "):", ...a.map((p) => "- " + ref(p.step) + ": " + p.fix)]
+                  : []),
+                ...e.map((i) => L.newText + ", " + ref(i) + ": " + txt[i].trim())
+              ].join("\n")
+        );
+      },
+      1
+    );
+    const go = () => {
+      const x = on.size + Object.keys(txt).length;
+      main.textContent = x ? L.use + " (" + x + ")" : L.asIs;
+      document.querySelectorAll(".k").forEach((b) => (b.querySelector(".ed").hidden = !(b.dataset.i in txt)));
+    };
+    if (P.length) {
+      $("#pr").hidden = false;
+      $("#pt").textContent = L.problems;
+      P.forEach((p, x) => {
+        const l = el("label", "p"),
+          i = el("input"),
+          d = el("div");
+        i.type = "checkbox";
+        i.checked = true;
+        i.onchange = () => {
+          i.checked ? on.add(p.id) : on.delete(p.id);
+          go();
+        };
+        d.append(
+          el("b", "", x + 1 + ". " + p.text),
+          el("p", "m", (p.step ? nm(p.step)?.name : L.whole) + ". " + L.fix + ": " + p.fix)
+        );
+        l.append(i, d);
+        $("#pl").append(l);
+      });
+    }
+    go();
+    $("#act").append(main);
+    $("#say").textContent = D.labels.note;
+    {
+      const N = (D.next || []).filter(Boolean).slice(0, 4);
+      if (N.length) {
+        const x = el("div"),
+          r = el("div");
+        x.id = "nx";
+        N.forEach((t) => r.append(btn(t, () => send(t))));
+        x.append(el("p", "", D.labels.next), r);
+        $("main").append(x);
+      }
+    }
+  }
+</script>
